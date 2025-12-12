@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Scraper Pro Interactive UI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ... (CSS styles remain the same) ... */
+        :root {
+            --bg-dark: #1e1e2c;
+            --bg-panel: #27293d;
+            --bg-card: #2f3148;
+            --text-light: #f0f0f0;
+            --text-muted: #a0a0c0;
+            --color-green: #38c172;
+            --color-blue: #5a7af7;
+            --color-blue-light: #83b6f7;
+            --color-purple: #9b59b6;
+            --color-teal: #1abc9c;
+            --color-orange: #f39c12;
+            --color-red: #e74c3c;
+            --font-family: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: var(--font-family);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .logo { background-color: var(--color-blue); width: 36px; height: 36px; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 16px; margin-right: 15px; }
+        .title-section h1 { font-size: 18px; font-weight: 600; }
+        .title-section p { font-size: 12px; color: var(--text-muted); }
+        .status { display: flex; align-items: center; margin-right: 20px; font-size: 14px; color: var(--text-muted); margin-left: auto; }
+        .status .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; transition: background-color 0.3s, box-shadow 0.3s; }
+        .status .idle { background-color: var(--color-green); box-shadow: 0 0 5px var(--color-green); }
+        .status .running { background-color: var(--color-red); box-shadow: 0 0 5px var(--color-red); }
+        .settings-icon svg { width: 20px; height: 20px; color: var(--text-muted); cursor: pointer; transition: color 0.2s; }
+
+        .main-content {
+            display: flex;
+            min-height: 700px;
+        }
+
+        .left-panel {
+            flex: 2;
+            padding: 30px;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .left-panel h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-blue-light);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        
+        .target-url-section { margin-bottom: 20px; }
+        .input-group { display: flex; background-color: var(--bg-dark); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+        .input-group .icon { padding: 10px 15px; background-color: rgba(255, 255, 255, 0.05); color: var(--text-muted); font-size: 16px; }
+        .input-group input, .input-group select { flex-grow: 1; background: none; border: none; color: var(--text-light); padding: 10px 15px; font-size: 14px; outline: none; }
+        .input-group select { appearance: none; cursor: pointer; }
+        .input-group option { background-color: var(--bg-card); color: var(--text-light); }
+        .quick-picks-label { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+        .quick-picks { display: flex; gap: 10px; margin-bottom: 30px; }
+        .qp-button { background-color: var(--bg-card); color: var(--text-light); border: 1px solid var(--color-purple); padding: 6px 15px; border-radius: 6px; font-size: 13px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+        .qp-button:hover { background-color: rgba(155, 89, 182, 0.2); border-color: var(--color-purple); }
+
+        .system-log-section {
+            background-color: var(--bg-dark);
+            border-radius: 8px;
+            padding: 15px;
+            flex-grow: 1; 
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 30px;
+            min-height: 400px; 
+        }
+        .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 10px; }
+        .log-title { font-size: 14px; font-weight: 500; color: var(--text-light); }
+        .clear-button { background: none; border: none; color: var(--color-blue-light); font-size: 12px; cursor: pointer; transition: color 0.2s; }
+        .log-content { flex-grow: 1; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-muted); padding-right: 5px; line-height: 1.6; display: flex; flex-direction: column-reverse; }
+        .log-entry { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .log-success { color: var(--color-teal); }
+        .log-error { color: var(--color-red); }
+        .log-entry strong { font-weight: 700; color: var(--color-orange); }
+
+        
+        .right-panel { flex: 1.5; padding: 30px; }
+        
+        .scrape-config h2 { font-size: 18px; font-weight: 700; margin-bottom: 30px; }
+        .data-depth-mode-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 15px; text-transform: uppercase; }
+        .depth-card { background-color: var(--bg-card); border-radius: 8px; padding: 20px; margin-bottom: 15px; border: 2px solid transparent; transition: border-color 0.2s; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .depth-card.active { border-color: var(--color-green); background-color: rgba(56, 193, 114, 0.1); }
+        .depth-card.active .icon { color: var(--color-green); }
+        .icon-text { display: flex; align-items: center; }
+        .depth-card .icon { font-size: 24px; margin-right: 15px; color: var(--color-blue-light); }
+        .depth-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+        .depth-card p { font-size: 12px; color: var(--text-muted); }
+        .status-check { font-size: 24px; color: var(--color-green); display: none; }
+        .depth-card.active .status-check { display: block; }
+
+        .start-extraction-button { width: 100%; background-color: var(--color-teal); border: none; padding: 15px; border-radius: 8px; color: var(--bg-dark); font-size: 16px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; cursor: pointer; transition: background-color 0.2s, transform 0.1s; }
+        .start-extraction-button:disabled { background-color: #3f455c; cursor: not-allowed; opacity: 0.6; }
+        .start-extraction-button:hover:not(:disabled) { background-color: #16a085; }
+
+        .job-metrics { margin-top: 40px; }
+        .metrics-grid { display: flex; gap: 20px; margin-bottom: 20px; }
+        .metric-card { flex: 1; background-color: var(--bg-dark); padding: 15px; border-radius: 8px; text-align: center; }
+        .metric-value { font-size: 32px; font-weight: 700; color: var(--text-light); margin-bottom: 5px; }
+        .metric-label { font-size: 12px; color: var(--text-muted); }
+        .elapsed-time { background-color: var(--bg-dark); padding: 15px; border-radius: 8px; text-align: center; }
+        .time-value { font-size: 40px; font-weight: 700; color: var(--text-light); margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">WS</div>
+            <div class="title-section">
+                <h1>Web Scraper Pro</h1>
+                <p>Targeted Extraction • Temporary Session</p>
+            </div>
+            <div class="status">
+                <span id="statusDot" class="dot idle"></span>
+                <span id="statusText">Idle</span>
+            </div>
+             <div class="settings-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" color="var(--text-muted)"><path d="M12.0007 6.40234C10.7497 6.40234 9.68972 7.07034 9.17672 8.04634L7.56872 11.0263C7.50272 11.1443 7.46972 11.2753 7.46972 11.4083C7.46972 11.5413 7.50272 11.6723 7.56872 11.7903L9.17672 14.7703C9.68972 15.7463 10.7497 16.4143 12.0007 16.4143C14.2097 16.4143 16.0007 14.6233 16.0007 12.4143C16.0007 10.2053 14.2097 8.00034 12.0007 8.00034V6.40234ZM12.0007 20.0143C6.48572 20.0143 1.99072 15.5183 1.99072 10.0033C1.99072 4.48834 6.48572 -0.00665997 12.0007 -0.00665997C17.5157 -0.00665997 22.0107 4.48834 22.0107 10.0033C22.0107 15.5183 17.5157 20.0143 12.0007 20.0143ZM12.0007 18.0143C16.4387 18.0143 20.0107 14.4423 20.0107 10.0033C20.0107 5.56434 16.4387 1.99234 12.0007 1.99234C7.56172 1.99234 3.98972 5.56434 3.98972 10.0033C3.98972 14.4423 7.56172 18.0143 12.0007 18.0143Z" fill="currentColor"/><path d="M12.0007 14.4143C10.6697 14.4143 9.57672 13.3213 9.57672 12.0003C9.57672 10.6793 10.6697 9.58634 12.0007 9.58634C13.3317 9.58634 14.4247 10.6793 14.4247 12.0003C14.4247 13.3213 13.3317 14.4143 12.0007 14.4143Z" fill="currentColor"/></svg>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="left-panel">
+                <section class="target-url-section">
+                    <h2>TARGET URL</h2>
+                    <div class="input-group">
+                        <span class="icon">🔗</span>
+                        <select id="siteSelector" style="max-width: 100px; border-right: 1px solid rgba(255, 255, 255, 0.1);">
+                            {% for folder in folders %}
+                                <option value="{{ folder }}" {% if folder == 'amazon' %}selected{% endif %}>{{ folder | capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" id="targetUrlInput" placeholder="Enter full URL here...">
+                    </div>
+
+                    <h2 style="margin-top: 10px;">Quick Picks</h2>
+                    <div class="quick-picks" id="quickPicks">
+                        </div>
+                </section>
+                
+                <section class="system-log-section">
+                    <div class="log-header">
+                        <div class="log-title">System Log</div>
+                        <button class="clear-button" id="clearLogButton">Clear</button>
+                    </div>
+                    <div class="log-content" id="logContent">
+                        </div>
+                </section>
+            </div>
+
+            <div class="right-panel">
+                <section class="scrape-config">
+                    <h2>Scrape Configuration</h2>
+
+                    <h3 class="data-depth-mode-label">DATA DEPTH MODE</h3>
+
+                    <div class="depth-card active" id="depth1Card" data-depth="1">
+                        <div class="icon-text">
+                            <span class="icon">📜</span>
+                            <div>
+                                <h4>Depth 1: Category</h4>
+                                <p>Scrapes lists, menus, and groups</p>
+                            </div>
+                        </div>
+                        <span class="status-check">✔️</span>
+                    </div>
+
+                    <div class="depth-card" id="depth2Card" data-depth="2">
+                        <div class="icon-text">
+                            <span class="icon">📄</span>
+                            <div>
+                                <h4>Depth 2: Specific</h4>
+                                <p>Detailed product/article data</p>
+                            </div>
+                        </div>
+                        <span class="status-check">✔️</span>
+                    </div>
+
+                    <button class="start-extraction-button" id="extractionButton">
+                        <span class="icon">🚀</span> START EXTRACTION
+                    </button>
+                </section>
+
+                <section class="job-metrics">
+                    <h2>JOB METRICS</h2>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <p class="metric-value" id="requestCount">0</p>
+                            <p class="metric-label">Requests</p>
+                        </div>
+                        <div class="metric-card">
+                            <p class="metric-value" id="entityCount">0</p>
+                            <p class="metric-label">Entities</p>
+                        </div>
+                    </div>
+                    <div class="elapsed-time">
+                        <p class="time-value" id="elapsedTime">0.0s</p>
+                        <p class="time-label">Elapsed Time</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- Element References ---
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const logContent = document.getElementById('logContent');
+        const clearLogButton = document.getElementById('clearLogButton');
+        const extractionButton = document.getElementById('extractionButton');
+        const depthCards = document.querySelectorAll('.depth-card');
+        const siteSelector = document.getElementById('siteSelector');
+        const targetUrlInput = document.getElementById('targetUrlInput');
+        const quickPicksContainer = document.getElementById('quickPicks');
+        const requestCountElement = document.getElementById('requestCount');
+        const entityCountElement = document.getElementById('entityCount');
+        const elapsedTimeElement = document.getElementById('elapsedTime');
+        
+        let startTime;
+
+        // --- Data for Quick Picks ---
+        const quickPickData = {
+            amazon: [
+                { name: "Electronics", url: "https://www.amazon.in/s?k=wireless+earbuds" },
+                { name: "Python Books", url: "https://www.amazon.in/s?k=best+python+books" },
+                { name: "Toys", url: "https://www.amazon.in/s?k=toy" }
+            ],
+        };
+        
+        // --- Utility Functions ---
+        
+        function log(message, type = 'default') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type === 'success' ? 'log-success' : (type === 'error' ? 'log-error' : '')}`;
+            entry.innerHTML = `[${new Date().toTimeString().split(' ')[0]}] ${message}`; 
+            logContent.prepend(entry);
+        }
+        
+        function updateStatus(state) {
+            statusDot.className = `dot ${state}`;
+            statusText.textContent = state.charAt(0).toUpperCase() + state.slice(1);
+            extractionButton.disabled = state === 'running';
+        }
+
+        function resetMetrics() {
+            requestCountElement.textContent = '0';
+            entityCountElement.textContent = '0';
+            elapsedTimeElement.textContent = '0.0s';
+        }
+
+        function updateQuickPicks(site) {
+            quickPicksContainer.innerHTML = '';
+            const picks = quickPickData[site] || [];
+            
+            if (picks.length === 0) {
+                log(`No Quick Links defined for ${site}.`);
+            }
+            
+            picks.forEach(pick => {
+                const button = document.createElement('button');
+                button.className = 'qp-button';
+                button.textContent = pick.name;
+                button.setAttribute('data-url', pick.url);
+                button.addEventListener('click', () => {
+                    targetUrlInput.value = pick.url;
+                    log(`Target URL set to ${pick.name} Quick Link.`);
+                });
+                quickPicksContainer.appendChild(button);
+            });
+        }
+        
+        // --- Core Scrape Logic (AJAX) ---
+
+        async function startExtraction() {
+            const url = targetUrlInput.value.trim();
+            const site = siteSelector.value;
+            
+            if (!url || !site) {
+                log('Error: URL and site must be selected.', 'error');
+                return;
+            }
+
+            try {
+                log(`Sending scrape request to ${site} for URL: ${url}`);
+                
+                startTime = performance.now();
+                updateStatus('running');
+                resetMetrics();
+                
+                const response = await fetch('/scrape', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ url: url, site: site }),
+                });
+
+                requestCountElement.textContent = '1';
+
+                const data = await response.json();
+                const endTime = performance.now();
+                const elapsed = ((endTime - startTime) / 1000).toFixed(2);
+                elapsedTimeElement.textContent = `${elapsed}s`;
+
+                // Check for server-side error response
+                if (!response.ok || data.error) {
+                    log(`GET /scrape ... ${response.status} FAILED`, 'error');
+                    // Data (error details) is in Flask session, just redirect
+                    window.location.href = `/display_results`;
+                    return;
+                }
+
+                // --- SUCCESS CASE ---
+                const itemCount = data.items_count || 0;
+                log(`Scrape successful! Found ${itemCount} entities.`, 'success');
+                entityCountElement.textContent = itemCount;
+                log(`Opening viewer... [${itemCount} items found]`);
+                
+                // Data is now in Flask session. Redirect to display it.
+                window.location.href = `/display_results`; 
+
+            } catch (error) {
+                log(`Fatal Network Error: ${error.message}`, 'error');
+                // The status will remain running or go to idle without redirection
+            } finally {
+                // If a network error occurred before reaching Flask, manually set idle
+                if (statusText.textContent === 'Running') {
+                     updateStatus('idle');
+                }
+            }
+        }
+
+        // --- Event Listeners and Initial Setup (remain the same) ---
+        depthCards.forEach(card => {
+            card.addEventListener('click', () => {
+                depthCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+            });
+        });
+
+        siteSelector.addEventListener('change', (e) => {
+            const selectedSite = e.target.value;
+            updateQuickPicks(selectedSite);
+            resetMetrics();
+            log(`Session reset. Data cleared. Scraper module changed to <strong>${selectedSite.toUpperCase()}</strong>.`);
+            targetUrlInput.value = ''; 
+        });
+
+        clearLogButton.addEventListener('click', () => {
+            logContent.innerHTML = '';
+            log('System Log cleared.');
+        });
+        
+        extractionButton.addEventListener('click', startExtraction);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const initialSite = siteSelector.value;
+            updateQuickPicks(initialSite);
+            log(`Application loaded. Ready to scrape ${initialSite.toUpperCase()}.`);
+            log('System initialized. Waiting for input.');
+            resetMetrics();
+        });
+    </script>
+</body>
+</html>
